@@ -14,29 +14,42 @@ class NoteController extends Controller
     public function index()
     {
         $user = auth()->user();
+
         $estAdmin = $user->fonction === 'Administrateur';
+        $estResponsable = $user->fonction === 'Responsable';
+        $estEnseignant = $user->fonction === 'Enseignant';
 
-        $enseignant = null;
+        $notesQuery = Note::with([
+            'etudiant',
+            'evaluation.module',
+            'evaluation.enseignant'
+        ]);
 
-        if (!$estAdmin) {
+        $evaluationsQuery = Evaluation::with('module')->latest();
+
+        // L'enseignant voit uniquement ses propres notes
+        if ($estEnseignant) {
+
             $enseignant = Enseignant::where('email', $user->email)->first();
 
             if (!$enseignant) {
                 abort(403, 'Aucun profil enseignant associé à ce compte.');
             }
-        }
 
-        $notesQuery = Note::with(['etudiant', 'evaluation.module']);
-
-        $evaluationsQuery = Evaluation::with('module')
-            ->latest();
-
-        if (!$estAdmin) {
             $notesQuery->whereHas('evaluation', function ($query) use ($enseignant) {
                 $query->where('enseignant_id', $enseignant->id);
             });
 
             $evaluationsQuery->where('enseignant_id', $enseignant->id);
+        }
+
+        // L'administrateur et le responsable voient toutes les notes
+        elseif ($estAdmin || $estResponsable) {
+            // Aucun filtre supplémentaire
+        }
+
+        else {
+            abort(403, 'Vous n’avez pas accès à cette page.');
         }
 
         $notes = $notesQuery->latest()->get();
@@ -48,12 +61,19 @@ class NoteController extends Controller
         return view('notes', compact(
             'notes',
             'etudiants',
-            'evaluations'
+            'evaluations',
+            'estAdmin',
+            'estResponsable',
+            'estEnseignant'
         ));
     }
 
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->fonction, ['Enseignant', 'Administrateur'])) {
+            abort(403, 'Vous ne pouvez pas saisir de notes.');
+        }
+
         $request->validate([
             'etudiant_id' => 'required|exists:etudiants,id',
             'evaluation_id' => 'required|exists:evaluations,id',
@@ -90,6 +110,10 @@ class NoteController extends Controller
 
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->fonction, ['Enseignant', 'Administrateur'])) {
+            abort(403, 'Vous ne pouvez pas modifier les notes.');
+        }
+
         $note = Note::with('evaluation')->findOrFail($id);
 
         $this->verifierAccesEvaluation($note->evaluation);
@@ -117,6 +141,10 @@ class NoteController extends Controller
 
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->fonction, ['Enseignant', 'Administrateur'])) {
+            abort(403, 'Vous ne pouvez pas supprimer les notes.');
+        }
+
         $note = Note::with('evaluation')->findOrFail($id);
 
         $this->verifierAccesEvaluation($note->evaluation);
@@ -142,10 +170,20 @@ class NoteController extends Controller
             return;
         }
 
-        $enseignant = Enseignant::where('email', $user->email)->first();
+        if ($user->fonction === 'Enseignant') {
 
-        if (!$enseignant || $evaluation->enseignant_id != $enseignant->id) {
-            abort(403, 'Vous ne pouvez pas accéder aux notes de cette évaluation.');
+            $enseignant = Enseignant::where('email', $user->email)->first();
+
+            if (!$enseignant || $evaluation->enseignant_id != $enseignant->id) {
+                abort(403, 'Vous ne pouvez pas accéder aux notes de cette évaluation.');
+            }
+
+            return;
         }
+
+        abort(403, 'Vous n’avez pas le droit de réaliser cette action.');
     }
 }
+
+
+

@@ -11,7 +11,9 @@ use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\NoteController;
-
+use App\Http\Controllers\JuryController;
+use App\Http\Controllers\BulletinController;
+use App\Http\Controllers\DeliberationController;
 
 // Accueil
 Route::get('/', function () {
@@ -119,11 +121,15 @@ Route::middleware('auth')->group(function () {
     Route::delete('/etudiants/{id}', [EtudiantController::class, 'destroy'])
         ->name('etudiants.destroy');
 
-    // Notes : Enseignant et Administrateur uniquement
-    Route::middleware('role:Enseignant,Administrateur')->group(function () {
+    // Notes : consultation autorisée au Responsable
+    Route::middleware('role:Enseignant,Administrateur,Responsable')->group(function () {
 
         Route::get('/notes', [NoteController::class, 'index'])
             ->name('notes');
+    });
+
+    // Actions sur les notes : Enseignant et Administrateur uniquement
+    Route::middleware('role:Enseignant,Administrateur')->group(function () {
 
         Route::post('/notes', [NoteController::class, 'store'])
             ->name('notes.store');
@@ -134,8 +140,37 @@ Route::middleware('auth')->group(function () {
         Route::delete('/notes/{id}', [NoteController::class, 'destroy'])
             ->name('notes.destroy');
     });
-
 });
 
 // Authentification Breeze
 require __DIR__.'/auth.php';
+
+// Espace Jury
+Route::middleware(['auth', 'role:Jury'])->group(function () {
+
+    Route::get('/jury', [JuryController::class, 'index'])
+        ->name('jury.dashboard');
+});
+
+// Bulletins de notes
+Route::middleware(['auth', 'role:Administrateur,Responsable,Jury'])->group(function () {
+
+    Route::get('/bulletins', [BulletinController::class, 'index'])
+        ->name('bulletins');
+
+    Route::get('/bulletins/{id}', [BulletinController::class, 'show'])
+        ->name('bulletins.show');
+
+    Route::get('/bulletins/{id}/telecharger', [BulletinController::class, 'telecharger'])
+        ->name('bulletins.telecharger');
+});
+
+// Délibérations du Jury
+Route::middleware(['auth', 'role:Jury'])->group(function () {
+
+    Route::get('/deliberations', [DeliberationController::class, 'index'])
+        ->name('deliberations');
+
+    Route::post('/deliberations/{id}', [DeliberationController::class, 'store'])
+        ->name('deliberations.store');
+});

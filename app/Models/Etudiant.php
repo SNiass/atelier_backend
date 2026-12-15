@@ -3,7 +3,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
+use App\Models\Deliberation;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,4 +29,8 @@ class Etudiant extends Model
     {
         return $this->hasMany(Note::class);
     }
+    public function deliberation()
+{
+    return $this->hasOne(Deliberation::class);
+}
 }
