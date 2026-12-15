@@ -17,4 +17,14 @@ class Enseignant extends Model
         'telephone',
         'specialite',
     ];
+
+    public function modules(): HasMany
+    {
+        return $this->hasMany(Module::class);
+    }
+
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class);
+    }
 }

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Etudiant extends Model
 {
     protected $fillable = [
+        'user_id',
         'classe_id',
         'matricule',
         'prenom',
@@ -20,6 +21,11 @@ class Etudiant extends Model
         'date_naissance',
     ];
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function classe(): BelongsTo
     {
         return $this->belongsTo(Classe::class);
@@ -29,8 +35,12 @@ class Etudiant extends Model
     {
         return $this->hasMany(Note::class);
     }
-    public function deliberation()
-{
-    return $this->hasOne(Deliberation::class);
+
+    public function deliberation(): HasOne
+    {
+        return $this->hasOne(Deliberation::class);
+    }
 }
-}
+
+
+

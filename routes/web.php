@@ -14,7 +14,8 @@ use App\Http\Controllers\NoteController;
 use App\Http\Controllers\JuryController;
 use App\Http\Controllers\BulletinController;
 use App\Http\Controllers\DeliberationController;
-
+use App\Http\Controllers\EspaceEtudiantController;
+use App\Http\Controllers\ModuleController;
 // Accueil
 Route::get('/', function () {
     return redirect()->route('dashboard');
@@ -46,8 +47,17 @@ Route::middleware('auth')->group(function () {
     Route::view('/profils', 'profils')
         ->name('profils');
 
-    Route::view('/modules', 'modules')
-        ->name('modules');
+   Route::get('/modules', [ModuleController::class, 'index'])
+    ->name('modules');
+
+Route::post('/modules', [ModuleController::class, 'store'])
+    ->name('modules.store');
+
+Route::put('/modules/{id}', [ModuleController::class, 'update'])
+    ->name('modules.update');
+
+Route::delete('/modules/{id}', [ModuleController::class, 'destroy'])
+    ->name('modules.destroy');
 
     // Profil Breeze
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -144,6 +154,10 @@ Route::middleware('auth')->group(function () {
 
 // Authentification Breeze
 require __DIR__.'/auth.php';
+Route::middleware(['auth', 'role:Etudiant'])->group(function () {
+    Route::get('/espace-etudiant', [EspaceEtudiantController::class, 'index'])
+        ->name('espace.etudiant');
+});
 
 // Espace Jury
 Route::middleware(['auth', 'role:Jury'])->group(function () {
@@ -174,3 +188,11 @@ Route::middleware(['auth', 'role:Jury'])->group(function () {
     Route::post('/deliberations/{id}', [DeliberationController::class, 'store'])
         ->name('deliberations.store');
 });
+Route::post('/filieres', [ModuleController::class, 'storeFiliere'])
+    ->name('filieres.store');
+
+Route::put('/filieres/{id}', [ModuleController::class, 'updateFiliere'])
+    ->name('filieres.update');
+
+Route::delete('/filieres/{id}', [ModuleController::class, 'destroyFiliere'])
+    ->name('filieres.destroy');

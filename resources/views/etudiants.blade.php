@@ -77,6 +77,7 @@
                 <h2 class="text-3xl font-bold text-gray-800">
                     Gestion des étudiants
                 </h2>
+
                 <p class="text-gray-500 mt-2">
                     Ajouter, modifier et gérer les étudiants.
                 </p>
@@ -105,6 +106,7 @@
                 <p class="font-semibold mb-2">
                     Veuillez corriger les erreurs suivantes :
                 </p>
+
                 <ul class="list-disc pl-5">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -116,15 +118,21 @@
         <!-- FORMULAIRE D'AJOUT -->
         <section class="bg-white rounded-xl shadow p-6 mb-8">
 
-            <h3 class="text-xl font-semibold text-gray-800 mb-6">
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">
                 Ajouter un étudiant
             </h3>
+
+            <p class="text-sm text-gray-500 mb-6">
+                Un compte de connexion sera créé automatiquement si vous renseignez
+                une adresse e-mail disponible.
+            </p>
 
             <form action="{{ route('etudiants.store') }}" method="POST">
                 @csrf
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
+                    <!-- CLASSE -->
                     <div>
                         <label class="block text-gray-700 mb-2">
                             Classe *
@@ -144,39 +152,47 @@
                         </select>
                     </div>
 
+                    <!-- MATRICULE -->
                     <div>
                         <label class="block text-gray-700 mb-2">
                             Matricule *
                         </label>
 
-                        <input type="text" name="matricule"
+                        <input type="text"
+                               name="matricule"
                                value="{{ old('matricule') }}"
                                class="w-full border rounded-lg p-3"
-                               placeholder="Ex : ETU001" required>
+                               placeholder="Ex : ETU001"
+                               required>
                     </div>
 
+                    <!-- PRENOM -->
                     <div>
                         <label class="block text-gray-700 mb-2">
                             Prénom *
                         </label>
 
-                        <input type="text" name="prenom"
+                        <input type="text"
+                               name="prenom"
                                value="{{ old('prenom') }}"
                                class="w-full border rounded-lg p-3"
                                required>
                     </div>
 
+                    <!-- NOM -->
                     <div>
                         <label class="block text-gray-700 mb-2">
                             Nom *
                         </label>
 
-                        <input type="text" name="nom"
+                        <input type="text"
+                               name="nom"
                                value="{{ old('nom') }}"
                                class="w-full border rounded-lg p-3"
                                required>
                     </div>
 
+                    <!-- SEXE -->
                     <div>
                         <label class="block text-gray-700 mb-2">
                             Sexe
@@ -185,39 +201,49 @@
                         <select name="sexe"
                                 class="w-full border rounded-lg p-3">
                             <option value="">Choisir</option>
-                            <option value="M">Masculin</option>
-                            <option value="F">Féminin</option>
+                            <option value="M" {{ old('sexe') == 'M' ? 'selected' : '' }}>
+                                Masculin
+                            </option>
+                            <option value="F" {{ old('sexe') == 'F' ? 'selected' : '' }}>
+                                Féminin
+                            </option>
                         </select>
                     </div>
 
+                    <!-- EMAIL -->
                     <div>
                         <label class="block text-gray-700 mb-2">
-                            Email
+                            Adresse e-mail
                         </label>
 
-                        <input type="email" name="email"
+                        <input type="email"
+                               name="email"
                                value="{{ old('email') }}"
                                class="w-full border rounded-lg p-3"
                                placeholder="exemple@email.com">
                     </div>
 
+                    <!-- TELEPHONE -->
                     <div>
                         <label class="block text-gray-700 mb-2">
                             Téléphone
                         </label>
 
-                        <input type="text" name="telephone"
+                        <input type="text"
+                               name="telephone"
                                value="{{ old('telephone') }}"
                                class="w-full border rounded-lg p-3"
                                placeholder="77 123 45 67">
                     </div>
 
+                    <!-- DATE DE NAISSANCE -->
                     <div>
                         <label class="block text-gray-700 mb-2">
                             Date de naissance
                         </label>
 
-                        <input type="date" name="date_naissance"
+                        <input type="date"
+                               name="date_naissance"
                                value="{{ old('date_naissance') }}"
                                class="w-full border rounded-lg p-3">
                     </div>
@@ -234,7 +260,7 @@
         <!-- LISTE DES ETUDIANTS -->
         <section class="bg-white rounded-xl shadow p-6">
 
-            <div class="flex justify-between items-center mb-6">
+            <div class="flex flex-wrap justify-between items-center mb-6 gap-3">
                 <h3 class="text-xl font-semibold text-gray-800">
                     Liste des étudiants
                 </h3>
@@ -255,6 +281,7 @@
                             <th class="p-3">Nom</th>
                             <th class="p-3">Classe</th>
                             <th class="p-3">Email</th>
+                            <th class="p-3">Compte étudiant</th>
                             <th class="p-3">Téléphone</th>
                             <th class="p-3">Actions</th>
                         </tr>
@@ -286,6 +313,19 @@
                                     {{ $etudiant->email ?? '-' }}
                                 </td>
 
+                                <!-- STATUT DU COMPTE -->
+                                <td class="p-3">
+                                    @if($etudiant->user)
+                                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                                            Compte créé
+                                        </span>
+                                    @else
+                                        <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-sm">
+                                            Sans compte
+                                        </span>
+                                    @endif
+                                </td>
+
                                 <td class="p-3">
                                     {{ $etudiant->telephone ?? '-' }}
                                 </td>
@@ -306,31 +346,46 @@
                                             @method('PUT')
 
                                             <div>
-                                                <label class="block text-sm mb-1">Matricule</label>
-                                                <input type="text" name="matricule"
+                                                <label class="block text-sm mb-1">
+                                                    Matricule
+                                                </label>
+
+                                                <input type="text"
+                                                       name="matricule"
                                                        value="{{ $etudiant->matricule }}"
                                                        class="w-full border p-2 rounded"
                                                        required>
                                             </div>
 
                                             <div>
-                                                <label class="block text-sm mb-1">Prénom</label>
-                                                <input type="text" name="prenom"
+                                                <label class="block text-sm mb-1">
+                                                    Prénom
+                                                </label>
+
+                                                <input type="text"
+                                                       name="prenom"
                                                        value="{{ $etudiant->prenom }}"
                                                        class="w-full border p-2 rounded"
                                                        required>
                                             </div>
 
                                             <div>
-                                                <label class="block text-sm mb-1">Nom</label>
-                                                <input type="text" name="nom"
+                                                <label class="block text-sm mb-1">
+                                                    Nom
+                                                </label>
+
+                                                <input type="text"
+                                                       name="nom"
                                                        value="{{ $etudiant->nom }}"
                                                        class="w-full border p-2 rounded"
                                                        required>
                                             </div>
 
                                             <div>
-                                                <label class="block text-sm mb-1">Classe</label>
+                                                <label class="block text-sm mb-1">
+                                                    Classe
+                                                </label>
+
                                                 <select name="classe_id"
                                                         class="w-full border p-2 rounded"
                                                         required>
@@ -346,14 +401,21 @@
                                             </div>
 
                                             <div>
-                                                <label class="block text-sm mb-1">Sexe</label>
+                                                <label class="block text-sm mb-1">
+                                                    Sexe
+                                                </label>
+
                                                 <select name="sexe"
                                                         class="w-full border p-2 rounded">
-                                                    <option value="">Non renseigné</option>
+                                                    <option value="">
+                                                        Non renseigné
+                                                    </option>
+
                                                     <option value="M"
                                                         {{ $etudiant->sexe == 'M' ? 'selected' : '' }}>
                                                         Masculin
                                                     </option>
+
                                                     <option value="F"
                                                         {{ $etudiant->sexe == 'F' ? 'selected' : '' }}>
                                                         Féminin
@@ -362,22 +424,34 @@
                                             </div>
 
                                             <div>
-                                                <label class="block text-sm mb-1">Email</label>
-                                                <input type="email" name="email"
+                                                <label class="block text-sm mb-1">
+                                                    Email
+                                                </label>
+
+                                                <input type="email"
+                                                       name="email"
                                                        value="{{ $etudiant->email }}"
                                                        class="w-full border p-2 rounded">
                                             </div>
 
                                             <div>
-                                                <label class="block text-sm mb-1">Téléphone</label>
-                                                <input type="text" name="telephone"
+                                                <label class="block text-sm mb-1">
+                                                    Téléphone
+                                                </label>
+
+                                                <input type="text"
+                                                       name="telephone"
                                                        value="{{ $etudiant->telephone }}"
                                                        class="w-full border p-2 rounded">
                                             </div>
 
                                             <div>
-                                                <label class="block text-sm mb-1">Date de naissance</label>
-                                                <input type="date" name="date_naissance"
+                                                <label class="block text-sm mb-1">
+                                                    Date de naissance
+                                                </label>
+
+                                                <input type="date"
+                                                       name="date_naissance"
                                                        value="{{ $etudiant->date_naissance }}"
                                                        class="w-full border p-2 rounded">
                                             </div>
@@ -412,7 +486,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="7"
+                                <td colspan="8"
                                     class="p-6 text-center text-gray-500">
                                     Aucun étudiant enregistré pour le moment.
                                 </td>
